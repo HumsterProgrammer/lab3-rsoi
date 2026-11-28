@@ -427,14 +427,17 @@ def create_reservation():
     hotel = r.json()
 
     # 2. Discount
+    
     r, blocked = _do_request(loyalty_cb, "GET", f"{LOYALTY_URL}/api/v1/loyalty",
                              headers={"X-User-Name": username})
     if blocked or r is None:
-        return _queue_create_and_succeed(username, data)
+        return _err("Loyalty Service unavailable", 503)
+    #if blocked or r is None:
+    #    return _queue_create_and_succeed(username, data)
     if r.status_code != 200:
         return _err(r.json().get("message", "User not found"), r.status_code)
     discount = int(r.json()["discount"])
-
+        
     # 3. Price
     nights = (ed - sd).days
     total = hotel["price"] * nights
